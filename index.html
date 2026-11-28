@@ -15,206 +15,489 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="img/StyleCam_icon.png" />
+    <meta name="theme-color" content="#fdf2f8" />
     <link rel="icon" type="image/png" href="img/StyleCam_icon.png" />
+
+    <!-- アニメーション有効化フラグ（JS無効・reduced-motion時はコンテンツを常時表示） -->
+    <script>
+      (function () {
+        var reduce =
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduce) document.documentElement.classList.add("anim");
+        // 保険: 2.5秒以内にアニメが初期化されなければ全要素を表示に戻す
+        window.addEventListener("load", function () {
+          setTimeout(function () {
+            if (!window.__revealed)
+              document.documentElement.classList.remove("anim");
+          }, 2500);
+        });
+      })();
+    </script>
+
     <style>
       @import url("https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap");
 
       :root {
-        --bg: #fdf8f5;
-        --ink: #2d1f2e;
-        --soft: #9a7fa0;
-        --line: #f0dfe8;
+        /* ─ Surfaces ─ */
+        --bg: #fdf2f8;
+        --bg-2: #faf5ff;
         --card: #ffffff;
-        --grad-a: #f4789a;
-        --grad-b: #c77dbc;
+        --line: #f6d7e8;
+        --line-strong: #efc2de;
+
+        /* ─ Text (AA contrast on light surfaces) ─ */
+        --ink: #2f1430;
+        --ink-strong: #831843;
+        --soft: #5f4a66;
+
+        /* ─ Brand ─ */
+        --grad-a: #ec4899; /* vibrant pink */
+        --grad-b: #a855f7; /* violet */
+        --grad-c: #f472b6; /* rose */
+        --accent: #8b5cf6;
+
+        /* ─ Depth (Soft UI Evolution: layered, directional) ─ */
+        --sh-sm: 0 2px 10px rgba(131, 24, 67, 0.07);
+        --sh-md: 0 10px 30px rgba(168, 85, 247, 0.12),
+          0 3px 10px rgba(236, 72, 153, 0.08);
+        --sh-lg: 0 30px 70px rgba(168, 85, 247, 0.2),
+          0 10px 28px rgba(236, 72, 153, 0.16);
+        --sh-glow: 0 12px 36px rgba(236, 72, 153, 0.42);
+
+        --radius: 22px;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      * { box-sizing: border-box; }
-
-      html, body { margin: 0; padding: 0; }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
 
       body {
-        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic",
+          sans-serif;
         color: var(--ink);
         background: var(--bg);
         line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
       }
 
-      img { display: block; width: 100%; height: auto; }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
 
-      .page { position: relative; overflow: hidden; }
+      a {
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+
+      /* ═══════ Reveal (JS-gated so no-JS users see everything) ═══════ */
+      .anim [data-reveal] {
+        opacity: 0;
+        transform: translateY(26px);
+        will-change: transform, opacity;
+      }
+      .anim [data-reveal="fade"] {
+        transform: none;
+      }
+      .anim [data-reveal="scale"] {
+        transform: scale(0.94);
+      }
+
+      /* ═══════ Background canvas ═══════ */
+      .page {
+        position: relative;
+        overflow: hidden;
+      }
 
       .orb {
         position: absolute;
         border-radius: 999px;
-        filter: blur(80px);
-        opacity: 0.5;
+        filter: blur(90px);
         pointer-events: none;
+        z-index: 0;
+        will-change: transform;
       }
-
       .orb-a {
-        width: 440px; height: 440px;
-        top: -140px; left: -180px;
-        background: radial-gradient(circle, #f9c4d4 0%, #e8b8ea 60%, transparent 100%);
+        width: 480px;
+        height: 480px;
+        top: -160px;
+        left: -200px;
+        background: radial-gradient(
+          circle,
+          rgba(249, 168, 212, 0.85) 0%,
+          rgba(232, 184, 234, 0.55) 55%,
+          transparent 100%
+        );
+        animation: drift 18s var(--ease) infinite alternate;
       }
-
       .orb-b {
-        width: 520px; height: 520px;
-        right: -240px; bottom: 80px;
-        background: radial-gradient(circle, #f9c4d4 0%, #d8b8ec 60%, transparent 100%);
+        width: 560px;
+        height: 560px;
+        right: -260px;
+        top: 620px;
+        background: radial-gradient(
+          circle,
+          rgba(196, 181, 253, 0.8) 0%,
+          rgba(249, 168, 212, 0.5) 55%,
+          transparent 100%
+        );
+        animation: drift 22s var(--ease) infinite alternate-reverse;
+      }
+      .orb-c {
+        width: 420px;
+        height: 420px;
+        left: 40%;
+        bottom: 160px;
+        background: radial-gradient(
+          circle,
+          rgba(244, 114, 182, 0.45) 0%,
+          transparent 70%
+        );
+        animation: drift 26s var(--ease) infinite alternate;
+      }
+      @keyframes drift {
+        from {
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+        to {
+          transform: translate3d(36px, -28px, 0) scale(1.08);
+        }
       }
 
       .container {
-        width: min(1140px, 100% - 32px);
+        width: min(1140px, 100% - 36px);
         margin: 0 auto;
       }
 
       .section {
         position: relative;
         z-index: 2;
-        padding: 64px 0;
+        padding: 72px 0;
       }
 
-      /* ─── LABELS ─── */
+      /* ═══════ Sticky header ═══════ */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        transition: background 0.3s ease, box-shadow 0.3s ease,
+          backdrop-filter 0.3s ease;
+      }
+      .site-header.scrolled {
+        background: rgba(253, 242, 248, 0.82);
+        backdrop-filter: saturate(160%) blur(14px);
+        box-shadow: 0 1px 0 rgba(239, 194, 222, 0.6), var(--sh-sm);
+      }
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 0;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font-family: "M PLUS Rounded 1c", sans-serif;
+        font-weight: 800;
+        font-size: 18px;
+        color: var(--ink);
+        letter-spacing: 0.02em;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        box-shadow: var(--sh-sm);
+      }
+      .header-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13px;
+        color: #fff;
+        white-space: nowrap;
+        background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
+        box-shadow: var(--sh-glow);
+        transition: transform 0.2s var(--ease), box-shadow 0.2s ease;
+      }
+      .header-cta svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      .header-cta:hover {
+        transform: translateY(-2px);
+      }
+
+      /* ═══════ Labels & headings ═══════ */
       .eyebrow {
         margin: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         font-size: 12px;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.16em;
         font-weight: 700;
         color: var(--grad-a);
         text-transform: uppercase;
       }
-
-      .eyebrow-center { text-align: center; }
+      .eyebrow::before {
+        content: "";
+        width: 22px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--grad-a), var(--grad-b));
+      }
+      .eyebrow-center {
+        justify-content: center;
+      }
 
       .grad-text {
-        background: linear-gradient(90deg, var(--grad-a), var(--grad-b));
+        background: linear-gradient(
+          90deg,
+          var(--grad-a),
+          var(--grad-b),
+          var(--grad-c),
+          var(--grad-a)
+        );
+        background-size: 250% 100%;
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
+        animation: shimmer 9s linear infinite;
+      }
+      @keyframes shimmer {
+        to {
+          background-position: 250% 0;
+        }
       }
 
       .section-title {
-        margin: 8px 0 32px;
+        margin: 12px 0 34px;
         font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif;
         font-size: clamp(26px, 6vw, 46px);
-        line-height: 1.3;
+        line-height: 1.32;
+        letter-spacing: 0.01em;
+      }
+      .section-title-center {
+        text-align: center;
+      }
+      .eyebrow-wrap-center {
+        text-align: center;
       }
 
-      .section-title-center { text-align: center; }
-
-      /* ─── CTA BUTTONS ─── */
+      /* ═══════ Buttons ═══════ */
       .cta-group {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
-        margin-top: 24px;
+        margin-top: 26px;
       }
-
-      .cta-primary, .cta-secondary {
+      .cta-primary,
+      .cta-secondary {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 14px 24px;
-        border-radius: 14px;
+        gap: 9px;
+        padding: 15px 26px;
+        border-radius: 15px;
         text-decoration: none;
         font-weight: 700;
         font-size: 15px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        transition: transform 0.22s var(--ease), box-shadow 0.22s ease;
       }
-
       .cta-primary {
-        background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
         color: #fff;
-        box-shadow: 0 6px 20px rgba(244, 120, 154, 0.35);
+        background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
+        box-shadow: var(--sh-glow);
+        overflow: hidden;
       }
-
+      .cta-primary::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          transparent 20%,
+          rgba(255, 255, 255, 0.5) 50%,
+          transparent 80%
+        );
+        transform: translateX(-120%);
+        transition: transform 0.7s var(--ease);
+      }
       .cta-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 28px rgba(244, 120, 154, 0.48);
+        transform: translateY(-3px);
+        box-shadow: 0 18px 44px rgba(236, 72, 153, 0.52);
       }
-
+      .cta-primary:hover::after {
+        transform: translateX(120%);
+      }
       .cta-secondary {
         background: #fff;
         color: var(--ink);
-        border: 1.5px solid var(--line);
+        border: 1.5px solid var(--line-strong);
+        box-shadow: var(--sh-sm);
       }
-
       .cta-secondary:hover {
-        transform: translateY(-1px);
+        transform: translateY(-2px);
         border-color: var(--grad-a);
+        color: var(--grad-a);
       }
 
-      /* ─── HERO ─── */
-      .hero { padding-top: 20px; }
-
+      /* ═══════ Hero ═══════ */
+      .hero {
+        padding-top: 32px;
+      }
       .hero-grid {
         display: grid;
-        gap: 36px;
+        gap: 40px;
         align-items: center;
       }
-
       .hero-title {
-        margin: 12px 0 0;
+        margin: 14px 0 0;
         font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif;
-        font-size: clamp(32px, 7vw, 56px);
-        line-height: 1.1;
+        font-size: clamp(33px, 7.4vw, 58px);
+        line-height: 1.12;
         letter-spacing: 0.01em;
       }
-
       .hero-copy > p {
-        margin: 16px 0 0;
+        margin: 18px 0 0;
         color: var(--soft);
-        font-size: 15px;
-        line-height: 1.85;
+        font-size: 15.5px;
+        line-height: 1.9;
       }
-
       .ios-badge {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        margin-top: 20px;
-        padding: 7px 16px;
+        margin-top: 22px;
+        padding: 8px 16px;
         border-radius: 999px;
-        border: 1.5px solid var(--line);
-        background: #fff;
+        border: 1.5px solid var(--line-strong);
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(6px);
         font-size: 12px;
         font-weight: 700;
-        color: var(--soft);
-        letter-spacing: 0.05em;
+        color: var(--ink-strong);
+        letter-spacing: 0.04em;
+      }
+      .ios-badge svg {
+        width: 14px;
+        height: 14px;
       }
 
       .hero-visual {
-        max-width: 280px;
+        position: relative;
+        max-width: 300px;
         margin: 0 auto;
       }
-
+      .hero-visual::before {
+        content: "";
+        position: absolute;
+        inset: -14%;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(236, 72, 153, 0.3),
+          transparent 68%
+        );
+        filter: blur(14px);
+        z-index: -1;
+      }
       .hero-visual img {
-        border-radius: 36px;
-        box-shadow: 0 24px 60px rgba(180, 100, 160, 0.28), 0 8px 24px rgba(244, 120, 154, 0.18);
+        border-radius: 38px;
+        box-shadow: var(--sh-lg);
         aspect-ratio: 1 / 1;
         object-fit: cover;
+        animation: float 6.5s ease-in-out infinite;
+      }
+      .hero-chip {
+        position: absolute;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        box-shadow: var(--sh-md);
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .hero-chip svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+      .hero-chip-1 {
+        top: 5%;
+        left: -16px;
+        animation: float 5.5s ease-in-out infinite;
+      }
+      .hero-chip-2 {
+        bottom: 9%;
+        right: -16px;
+        animation: float 7s ease-in-out infinite reverse;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
       }
 
-      /* ─── PROBLEM ─── */
+      /* ═══════ Problem ═══════ */
       .problem-grid {
         display: grid;
-        gap: 14px;
+        gap: 16px;
       }
-
       .problem-card {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
         background: #fff;
         border: 1.5px solid var(--line);
-        border-radius: 22px;
-        padding: 26px 24px;
+        border-radius: var(--radius);
+        padding: 28px 26px;
+        box-shadow: var(--sh-sm);
+        transition: transform 0.28s var(--ease), box-shadow 0.28s ease,
+          border-color 0.28s ease;
       }
-
+      .problem-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--sh-md);
+        border-color: var(--line-strong);
+      }
       .problem-num {
         font-family: "M PLUS Rounded 1c", sans-serif;
-        font-size: 38px;
+        font-size: 42px;
         font-weight: 800;
         line-height: 1;
         background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
@@ -222,340 +505,511 @@
         background-clip: text;
         color: transparent;
       }
-
       .problem-card h3 {
         margin: 0;
         font-size: clamp(18px, 4vw, 22px);
         font-weight: 700;
         line-height: 1.4;
       }
-
       .problem-card p {
-        margin: 0;
-        color: var(--soft);
-        font-size: 14px;
-        line-height: 1.7;
-      }
-
-      /* ─── HOW IT WORKS ─── */
-      .howto-section-inner {
-        display: grid;
-        gap: 36px;
-        align-items: center;
-      }
-
-      .howto-app-visual {
-        max-width: 300px;
-        margin: 0 auto;
-      }
-
-      .howto-app-visual img {
-        border-radius: 28px;
-        box-shadow: 0 28px 72px rgba(180, 100, 160, 0.18);
-      }
-
-      .steps-list {
-        display: grid;
-        gap: 18px;
-      }
-
-      .step-card {
-        display: grid;
-        grid-template-columns: 52px 1fr;
-        gap: 16px;
-        align-items: flex-start;
-        background: #fff;
-        border: 1.5px solid var(--line);
-        border-radius: 20px;
-        padding: 20px;
-      }
-
-      .step-num {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 52px;
-        height: 52px;
-        border-radius: 15px;
-        background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
-        color: #fff;
-        font-family: "M PLUS Rounded 1c", sans-serif;
-        font-weight: 800;
-        font-size: 22px;
-        flex-shrink: 0;
-        box-shadow: 0 4px 14px rgba(244, 120, 154, 0.3);
-      }
-
-      .step-card h3 {
-        margin: 4px 0 6px;
-        font-size: 17px;
-        font-weight: 700;
-      }
-
-      .step-card p {
         margin: 0;
         color: var(--soft);
         font-size: 14px;
         line-height: 1.75;
       }
 
-      /* ─── FEATURES ─── */
-      .features-bg {
-        background: linear-gradient(180deg, #fff5f8 0%, var(--bg) 100%);
-      }
-
-      .features-grid {
+      /* ═══════ How it works ═══════ */
+      .howto-section-inner {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
+        gap: 40px;
+        align-items: center;
       }
-
-      .feature-card:nth-child(5):last-child {
-        grid-column: span 2;
+      .howto-app-visual {
+        position: relative;
+        max-width: 310px;
+        margin: 0 auto;
       }
-
-      .feature-card {
+      .howto-app-visual::before {
+        content: "";
+        position: absolute;
+        inset: -8%;
+        border-radius: 40px;
+        background: radial-gradient(
+          circle at 50% 40%,
+          rgba(168, 85, 247, 0.28),
+          transparent 70%
+        );
+        filter: blur(16px);
+        z-index: -1;
+      }
+      .howto-app-visual img {
+        border-radius: 30px;
+        box-shadow: var(--sh-lg);
+      }
+      .steps-list {
+        display: grid;
+        gap: 18px;
+      }
+      .step-card {
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        gap: 18px;
+        align-items: flex-start;
         background: #fff;
         border: 1.5px solid var(--line);
         border-radius: 20px;
-        padding: 22px 18px 20px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        padding: 22px;
+        box-shadow: var(--sh-sm);
+        transition: transform 0.26s var(--ease), box-shadow 0.26s ease;
+      }
+      .step-card:hover {
+        transform: translateX(4px);
+        box-shadow: var(--sh-md);
+      }
+      .step-num {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
+        color: #fff;
+        font-family: "M PLUS Rounded 1c", sans-serif;
+        font-weight: 800;
+        font-size: 23px;
+        flex-shrink: 0;
+        box-shadow: var(--sh-glow);
+      }
+      .step-card h3 {
+        margin: 4px 0 6px;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .step-card p {
+        margin: 0;
+        color: var(--soft);
+        font-size: 14px;
+        line-height: 1.78;
       }
 
+      /* ═══════ Features ═══════ */
+      .features-bg {
+        background: linear-gradient(180deg, #fff5fa 0%, var(--bg) 100%);
+      }
+      .features-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .feature-card:nth-child(5):last-child {
+        grid-column: span 2;
+      }
+      .feature-card {
+        position: relative;
+        background: #fff;
+        border: 1.5px solid var(--line);
+        border-radius: 20px;
+        padding: 24px 20px 22px;
+        box-shadow: var(--sh-sm);
+        transition: transform 0.26s var(--ease), box-shadow 0.26s ease;
+        overflow: hidden;
+      }
+      .feature-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--grad-a), var(--grad-b));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s var(--ease);
+      }
       .feature-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 30px rgba(180, 100, 160, 0.1);
+        transform: translateY(-5px);
+        box-shadow: var(--sh-md);
       }
-
+      .feature-card:hover::before {
+        transform: scaleX(1);
+      }
       .feature-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 15px;
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
         background: linear-gradient(135deg, #fde8ef, #f2dff5);
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 14px;
+        margin-bottom: 15px;
+        box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.1);
+        transition: transform 0.26s var(--ease);
       }
-
-      .feature-icon svg { width: 28px; height: 28px; }
-
+      .feature-card:hover .feature-icon {
+        transform: scale(1.08) rotate(-4deg);
+      }
+      .feature-icon svg {
+        width: 28px;
+        height: 28px;
+      }
       .feature-card h3 {
         margin: 0 0 6px;
         font-size: 14px;
         font-weight: 700;
         line-height: 1.4;
       }
-
       .feature-card p {
         margin: 0;
         color: var(--soft);
         font-size: 12px;
-        line-height: 1.75;
+        line-height: 1.78;
+      }
+      .ver-tag {
+        display: inline-block;
+        margin-left: 2px;
+        font-weight: 700;
+        font-size: 10px;
+        color: var(--accent);
+        background: #f3ecff;
+        padding: 1px 7px;
+        border-radius: 999px;
+        vertical-align: middle;
       }
 
-      /* ─── SCENES ─── */
+      /* ═══════ Scenes ═══════ */
       .scenes-grid {
         display: grid;
-        gap: 16px;
+        gap: 18px;
       }
-
       .scene-card {
-        border-radius: 22px;
+        border-radius: var(--radius);
         background: #fff;
         border: 1.5px solid var(--line);
         overflow: hidden;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: var(--sh-sm);
+        transition: transform 0.3s var(--ease), box-shadow 0.3s ease;
       }
-
       .scene-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 16px 48px rgba(180, 100, 160, 0.14);
+        transform: translateY(-7px);
+        box-shadow: var(--sh-lg);
       }
-
-      .scene-media { position: relative; }
-
+      .scene-media {
+        position: relative;
+        overflow: hidden;
+      }
       .scene-media img {
         aspect-ratio: 4 / 5;
         object-fit: cover;
         width: 100%;
+        transition: transform 0.5s var(--ease);
       }
-
+      .scene-card:hover .scene-media img {
+        transform: scale(1.06);
+      }
+      .scene-media::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          transparent 55%,
+          rgba(47, 20, 48, 0.28)
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .scene-card:hover .scene-media::after {
+        opacity: 1;
+      }
       .scene-label {
         position: absolute;
-        top: 12px;
-        left: 12px;
-        padding: 5px 14px;
+        top: 13px;
+        left: 13px;
+        z-index: 2;
+        padding: 6px 15px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(4px);
         font-weight: 700;
         font-size: 13px;
-        color: var(--ink);
+        color: var(--ink-strong);
+        box-shadow: var(--sh-sm);
       }
-
       .scene-body {
-        padding: 16px 18px 20px;
+        padding: 17px 19px 21px;
       }
-
       .scene-body h3 {
         margin: 0 0 6px;
         font-size: 16px;
         font-weight: 700;
       }
-
       .scene-body p {
         margin: 0;
         color: var(--soft);
         font-size: 13px;
-        line-height: 1.75;
+        line-height: 1.78;
       }
 
-      /* ─── CTA BOX ─── */
+      /* ═══════ CTA box ═══════ */
       .cta-box {
-        background: #fff;
-        border: 1.5px solid var(--line);
-        border-radius: 28px;
-        padding: 32px 24px;
+        position: relative;
+        border-radius: 30px;
+        padding: 36px 26px;
         display: grid;
-        gap: 28px;
+        gap: 30px;
         align-items: center;
+        background: linear-gradient(135deg, #fff 0%, #fff6fb 100%);
+        border: 1.5px solid var(--line-strong);
+        box-shadow: var(--sh-lg);
+        overflow: hidden;
       }
-
+      .cta-box::before {
+        content: "";
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        right: -80px;
+        top: -120px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(236, 72, 153, 0.18),
+          transparent 70%
+        );
+        pointer-events: none;
+      }
       .cta-box h2 {
-        margin: 8px 0 0;
+        margin: 10px 0 0;
         font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif;
         font-size: clamp(28px, 6vw, 50px);
         line-height: 1.3;
       }
-
       .cta-box .sub {
-        margin: 12px 0 0;
+        margin: 14px 0 0;
         color: var(--soft);
         font-size: 14px;
-        line-height: 1.8;
+        line-height: 1.85;
       }
-
       .app-icon {
-        max-width: 180px;
+        position: relative;
+        max-width: 190px;
         margin-inline: auto;
       }
-
       .app-icon img {
-        border-radius: 32px;
-        box-shadow: 0 16px 48px rgba(180, 100, 160, 0.22);
+        border-radius: 34px;
+        box-shadow: var(--sh-lg);
         aspect-ratio: 1 / 1;
         object-fit: cover;
+        animation: float 7s ease-in-out infinite;
       }
 
-      /* ─── FOOTER ─── */
-      .footer { padding: 24px 0 44px; }
-
+      /* ═══════ Footer ═══════ */
+      .footer {
+        padding: 28px 0 120px;
+      }
       .footer-card {
-        border-radius: 18px;
-        padding: 18px;
+        border-radius: 20px;
+        padding: 20px;
         border: 1.5px solid var(--line);
         background: #fff;
+        box-shadow: var(--sh-sm);
       }
-
       .footer-links {
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
         margin-top: 12px;
       }
-
       .footer-links a {
         display: inline-flex;
         text-decoration: none;
         color: var(--ink);
-        border: 1.5px solid var(--line);
+        border: 1.5px solid var(--line-strong);
         border-radius: 999px;
-        padding: 7px 14px;
+        padding: 8px 15px;
         font-size: 13px;
         font-weight: 700;
         background: #fff;
-        transition: border-color 0.2s, color 0.2s;
+        transition: border-color 0.2s, color 0.2s, transform 0.2s var(--ease);
       }
-
       .footer-links a:hover {
         border-color: var(--grad-a);
         color: var(--grad-a);
+        transform: translateY(-2px);
       }
-
       .small {
         margin: 0;
         color: var(--soft);
         font-size: 13px;
       }
 
-      /* ─── RESPONSIVE ─── */
-      @media (min-width: 760px) {
-        .section { padding: 96px 0; }
+      /* ═══════ Floating mobile CTA ═══════ */
+      .floating-cta {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 15px 20px;
+        border-radius: 16px;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 15px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--grad-a), var(--grad-b));
+        box-shadow: 0 14px 34px rgba(236, 72, 153, 0.5);
+        transform: translateY(140%);
+        transition: transform 0.4s var(--ease);
+      }
+      .floating-cta.show {
+        transform: translateY(0);
+      }
+      .floating-cta svg {
+        width: 18px;
+        height: 18px;
+      }
 
+      /* ═══════ Scroll progress ═══════ */
+      .scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 100%;
+        transform: scaleX(0);
+        transform-origin: left;
+        z-index: 70;
+        background: linear-gradient(90deg, var(--grad-a), var(--grad-b), var(--grad-c));
+      }
+
+      /* ═══════ Responsive ═══════ */
+      @media (min-width: 760px) {
+        .section {
+          padding: 104px 0;
+        }
+        .hero {
+          padding-top: 56px;
+        }
         .hero-grid {
-          grid-template-columns: 1.2fr 0.8fr;
+          grid-template-columns: 1.15fr 0.85fr;
+          gap: 64px;
+        }
+        .hero-visual {
+          max-width: 340px;
+        }
+        .problem-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .howto-section-inner {
+          grid-template-columns: 0.78fr 1.22fr;
           gap: 60px;
         }
-
-        .hero-visual { max-width: 320px; margin: 0 auto; }
-
-        .problem-grid { grid-template-columns: repeat(3, 1fr); }
-
-        .howto-section-inner {
-          grid-template-columns: 0.75fr 1.25fr;
-          gap: 56px;
+        .howto-app-visual {
+          max-width: 100%;
         }
-
-        .howto-app-visual { max-width: 100%; }
-
         .features-grid {
           grid-template-columns: repeat(5, 1fr);
           gap: 20px;
         }
-
         .feature-card:nth-child(5):last-child {
           grid-column: span 1;
         }
-
-        .feature-card h3 { font-size: 15px; }
-        .feature-card p  { font-size: 13px; }
-
-        .scenes-grid { grid-template-columns: repeat(3, 1fr); }
-
+        .feature-card h3 {
+          font-size: 15px;
+        }
+        .feature-card p {
+          font-size: 13px;
+        }
+        .scenes-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
         .cta-box {
           grid-template-columns: 1fr auto;
-          padding: 52px;
-          gap: 48px;
+          padding: 56px;
+          gap: 52px;
         }
+        .app-icon {
+          max-width: 210px;
+        }
+        .footer {
+          padding: 28px 0 56px;
+        }
+        .floating-cta {
+          display: none;
+        }
+      }
 
-        .app-icon { max-width: 200px; }
+      /* ═══════ Reduced motion ═══════ */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+        .orb {
+          animation: none !important;
+        }
       }
     </style>
   </head>
   <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
     <div class="page">
       <span class="orb orb-a" aria-hidden="true"></span>
       <span class="orb orb-b" aria-hidden="true"></span>
+      <span class="orb orb-c" aria-hidden="true"></span>
 
-      <main>
+      <!-- ─── STICKY HEADER ─── -->
+      <header class="site-header" id="siteHeader">
+        <div class="container header-inner">
+          <a class="brand" href="#top" aria-label="StyleCam ホーム">
+            <img src="img/StyleCam_icon.png" alt="" aria-hidden="true" />
+            StyleCam
+          </a>
+          <a
+            class="header-cta"
+            href="https://apps.apple.com/jp/app/stylecam/id6774717129"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.5 3c.1 1.1-.3 2.2-1 3-.7.8-1.8 1.4-2.9 1.3-.1-1.1.4-2.2 1-2.9.8-.9 2-1.5 2.9-1.4zM19.6 16.4c-.5 1.2-.8 1.7-1.5 2.8-1 1.5-2.3 3.4-4 3.4-1.5 0-1.9-1-3.9-1-2 0-2.5 1-3.9 1-1.7 0-2.9-1.7-3.9-3.2C-.4 15.9-.7 10.3 1.4 7.6c1-1.4 2.6-2.2 4.1-2.2 1.6 0 2.6 1 3.9 1 1.3 0 2-1 3.9-1 1.3 0 2.7.7 3.7 2-3.2 1.8-2.7 6.4.6 9z"/>
+            </svg>
+            無料ダウンロード
+          </a>
+        </div>
+      </header>
 
+      <main id="top">
         <!-- ① HERO -->
         <section class="section hero">
           <div class="container hero-grid">
             <div class="hero-copy">
-              <p class="eyebrow">iPhone専用カメラアプリ</p>
-              <h1 class="hero-title">
+              <p class="eyebrow" data-reveal="fade">iPhone専用カメラアプリ</p>
+              <h1 class="hero-title" data-reveal>
                 <span class="grad-text">好きな写真と</span><br />
                 <span class="grad-text">同じ構図で、撮れる。</span>
               </h1>
-              <p>
+              <p data-reveal>
                 InstagramやTikTokで見つけた理想の写真を、誰でも簡単に再現。<br />
                 参考画像をカメラ画面に半透明で重ねるだけで、<br />
                 構図・顔の位置・カメラ角度をぴったり合わせられます。
               </p>
-              <span class="ios-badge">iOS ONLY ・ iPhoneで無料ダウンロード</span>
-              <div class="cta-group">
+              <span class="ios-badge" data-reveal="fade">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M16.5 3c.1 1.1-.3 2.2-1 3-.7.8-1.8 1.4-2.9 1.3-.1-1.1.4-2.2 1-2.9.8-.9 2-1.5 2.9-1.4zM19.6 16.4c-.5 1.2-.8 1.7-1.5 2.8-1 1.5-2.3 3.4-4 3.4-1.5 0-1.9-1-3.9-1-2 0-2.5 1-3.9 1-1.7 0-2.9-1.7-3.9-3.2C-.4 15.9-.7 10.3 1.4 7.6c1-1.4 2.6-2.2 4.1-2.2 1.6 0 2.6 1 3.9 1 1.3 0 2-1 3.9-1 1.3 0 2.7.7 3.7 2-3.2 1.8-2.7 6.4.6 9z"/>
+                </svg>
+                iOS ONLY ・ iPhoneで無料ダウンロード
+              </span>
+              <div class="cta-group" data-reveal>
                 <a
                   class="cta-primary"
                   href="https://apps.apple.com/jp/app/stylecam/id6774717129"
@@ -566,7 +1020,23 @@
                 <a class="cta-secondary" href="#how">使い方を見る</a>
               </div>
             </div>
-            <div class="hero-visual">
+            <div class="hero-visual" data-reveal="scale">
+              <span class="hero-chip hero-chip-1" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="4" stroke="#ec4899" stroke-width="2"/>
+                  <line x1="9" y1="3" x2="9" y2="21" stroke="#ec4899" stroke-width="1.5"/>
+                  <line x1="15" y1="3" x2="15" y2="21" stroke="#ec4899" stroke-width="1.5"/>
+                  <line x1="3" y1="9" x2="21" y2="9" stroke="#ec4899" stroke-width="1.5"/>
+                  <line x1="3" y1="15" x2="21" y2="15" stroke="#ec4899" stroke-width="1.5"/>
+                </svg>
+                構図ガイド
+              </span>
+              <span class="hero-chip hero-chip-2" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3l1.6 7.1L20 12l-6.4 1.9L12 21l-1.6-7.1L4 12l6.4-1.9z" fill="#a855f7"/>
+                </svg>
+                そのまま再現
+              </span>
               <img
                 src="img/StyleCam_icon.png"
                 alt="StyleCamアプリアイコン"
@@ -580,12 +1050,14 @@
         <!-- ② PROBLEM -->
         <section class="section">
           <div class="container">
-            <p class="eyebrow eyebrow-center">PROBLEM</p>
-            <h2 class="section-title section-title-center">
+            <div class="eyebrow-wrap-center">
+              <p class="eyebrow eyebrow-center" data-reveal="fade">PROBLEM</p>
+            </div>
+            <h2 class="section-title section-title-center" data-reveal>
               SNSで見た写真、<br />
               <span class="grad-text">こんな悩みありませんか？</span>
             </h2>
-            <div class="problem-grid">
+            <div class="problem-grid" data-reveal-group>
               <div class="problem-card">
                 <span class="problem-num">01</span>
                 <h3>何枚撮っても<br />イメージと違う</h3>
@@ -608,20 +1080,20 @@
         <!-- ③ HOW IT WORKS -->
         <section class="section" id="how">
           <div class="container">
-            <p class="eyebrow">HOW IT WORKS</p>
-            <h2 class="section-title">
+            <p class="eyebrow" data-reveal="fade">HOW IT WORKS</p>
+            <h2 class="section-title" data-reveal>
               <span class="grad-text">参考画像を重ねるだけ。</span><br />
               たった3ステップで理想の1枚へ
             </h2>
             <div class="howto-section-inner">
-              <div class="howto-app-visual">
+              <div class="howto-app-visual" data-reveal="scale">
                 <img
                   src="img/アプリ参考画像.png"
                   alt="StyleCamの撮影画面 — グリッドと参考画像を重ねて構図を合わせている"
                   loading="lazy"
                 />
               </div>
-              <div class="steps-list">
+              <div class="steps-list" data-reveal-group>
                 <div class="step-card">
                   <div class="step-num">1</div>
                   <div>
@@ -651,19 +1123,20 @@
         <!-- ④ FEATURES -->
         <section class="section features-bg">
           <div class="container">
-            <p class="eyebrow eyebrow-center">FEATURES</p>
-            <h2 class="section-title section-title-center">
+            <div class="eyebrow-wrap-center">
+              <p class="eyebrow eyebrow-center" data-reveal="fade">FEATURES</p>
+            </div>
+            <h2 class="section-title section-title-center" data-reveal>
               <span class="grad-text">撮りたいを叶える</span>、充実の機能
             </h2>
-            <div class="features-grid">
-
+            <div class="features-grid" data-reveal-group>
               <div class="feature-card">
                 <div class="feature-icon">
                   <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="2" y="7" width="16" height="16" rx="3.5" stroke="#f4789a" stroke-width="2"/>
-                    <rect x="9" y="3" width="16" height="16" rx="3.5" fill="#fde8ef" stroke="#c77dbc" stroke-width="2"/>
-                    <path d="M17 9 L17 15" stroke="#c77dbc" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M14 12 L20 12" stroke="#c77dbc" stroke-width="1.8" stroke-linecap="round"/>
+                    <rect x="2" y="7" width="16" height="16" rx="3.5" stroke="#ec4899" stroke-width="2"/>
+                    <rect x="9" y="3" width="16" height="16" rx="3.5" fill="#fde8ef" stroke="#a855f7" stroke-width="2"/>
+                    <path d="M17 9 L17 15" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M14 12 L20 12" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
                   </svg>
                 </div>
                 <h3>参考画像<br />オーバーレイ</h3>
@@ -673,11 +1146,11 @@
               <div class="feature-card">
                 <div class="feature-icon">
                   <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="2" y="2" width="24" height="24" rx="4" stroke="#f4789a" stroke-width="2"/>
-                    <line x1="10" y1="2" x2="10" y2="26" stroke="#f4789a" stroke-width="1.5"/>
-                    <line x1="18" y1="2" x2="18" y2="26" stroke="#f4789a" stroke-width="1.5"/>
-                    <line x1="2" y1="10" x2="26" y2="10" stroke="#f4789a" stroke-width="1.5"/>
-                    <line x1="2" y1="18" x2="26" y2="18" stroke="#f4789a" stroke-width="1.5"/>
+                    <rect x="2" y="2" width="24" height="24" rx="4" stroke="#ec4899" stroke-width="2"/>
+                    <line x1="10" y1="2" x2="10" y2="26" stroke="#ec4899" stroke-width="1.5"/>
+                    <line x1="18" y1="2" x2="18" y2="26" stroke="#ec4899" stroke-width="1.5"/>
+                    <line x1="2" y1="10" x2="26" y2="10" stroke="#ec4899" stroke-width="1.5"/>
+                    <line x1="2" y1="18" x2="26" y2="18" stroke="#ec4899" stroke-width="1.5"/>
                   </svg>
                 </div>
                 <h3>グリッド表示</h3>
@@ -687,22 +1160,22 @@
               <div class="feature-card">
                 <div class="feature-icon">
                   <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M14 3 L15.8 11.2 L24 13 L15.8 14.8 L14 23 L12.2 14.8 L4 13 L12.2 11.2 Z" stroke="#f4789a" stroke-width="2" stroke-linejoin="round"/>
-                    <circle cx="22" cy="5" r="1.8" fill="#c77dbc" opacity="0.7"/>
-                    <circle cx="6" cy="22" r="1.3" fill="#f4789a" opacity="0.6"/>
+                    <path d="M14 3 L15.8 11.2 L24 13 L15.8 14.8 L14 23 L12.2 14.8 L4 13 L12.2 11.2 Z" stroke="#ec4899" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="22" cy="5" r="1.8" fill="#a855f7" opacity="0.8"/>
+                    <circle cx="6" cy="22" r="1.3" fill="#ec4899" opacity="0.7"/>
                   </svg>
                 </div>
-                <h3>美肌加工<br /><span style="font-weight:400;font-size:11px;color:var(--soft);">v1.1.0</span></h3>
+                <h3>美肌加工 <span class="ver-tag">v1.1.0</span></h3>
                 <p>リアルタイム美肌フィルターで撮影しながらいつでもきれいに。強度もスライダーで調整できます。</p>
               </div>
 
               <div class="feature-card">
                 <div class="feature-icon">
                   <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="2" y="8" width="24" height="16" rx="3.5" stroke="#f4789a" stroke-width="2"/>
-                    <circle cx="14" cy="16" r="4.5" stroke="#f4789a" stroke-width="1.8"/>
-                    <rect x="10" y="4" width="8" height="4.5" rx="2.2" stroke="#f4789a" stroke-width="1.6"/>
-                    <circle cx="22" cy="11" r="1.8" fill="#c77dbc"/>
+                    <rect x="2" y="8" width="24" height="16" rx="3.5" stroke="#ec4899" stroke-width="2"/>
+                    <circle cx="14" cy="16" r="4.5" stroke="#ec4899" stroke-width="1.8"/>
+                    <rect x="10" y="4" width="8" height="4.5" rx="2.2" stroke="#ec4899" stroke-width="1.6"/>
+                    <circle cx="22" cy="11" r="1.8" fill="#a855f7"/>
                   </svg>
                 </div>
                 <h3>充実のカメラ操作</h3>
@@ -712,16 +1185,15 @@
               <div class="feature-card">
                 <div class="feature-icon">
                   <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="10" y="2" width="8" height="18" rx="4" stroke="#f4789a" stroke-width="2"/>
-                    <path d="M6 12 C6 18 22 18 22 12" stroke="#c77dbc" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-                    <line x1="14" y1="20" x2="14" y2="26" stroke="#f4789a" stroke-width="2" stroke-linecap="round"/>
-                    <line x1="10" y1="26" x2="18" y2="26" stroke="#f4789a" stroke-width="2" stroke-linecap="round"/>
+                    <rect x="10" y="2" width="8" height="18" rx="4" stroke="#ec4899" stroke-width="2"/>
+                    <path d="M6 12 C6 18 22 18 22 12" stroke="#a855f7" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                    <line x1="14" y1="20" x2="14" y2="26" stroke="#ec4899" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="10" y1="26" x2="18" y2="26" stroke="#ec4899" stroke-width="2" stroke-linecap="round"/>
                   </svg>
                 </div>
-                <h3>音量ボタン<br />シャッター<br /><span style="font-weight:400;font-size:11px;color:var(--soft);">v1.5.0</span></h3>
+                <h3>音量ボタンシャッター <span class="ver-tag">v1.5.0</span></h3>
                 <p>本体の音量ボタン（上/下）でシャッターを切れます。有線・BTイヤホンのリモコンにも対応。構図をキープしたまま撮影できます。</p>
               </div>
-
             </div>
           </div>
         </section>
@@ -729,20 +1201,17 @@
         <!-- ⑤ SCENES -->
         <section class="section" id="scenes">
           <div class="container">
-            <p class="eyebrow eyebrow-center">SCENES</p>
-            <h2 class="section-title section-title-center">
+            <div class="eyebrow-wrap-center">
+              <p class="eyebrow eyebrow-center" data-reveal="fade">SCENES</p>
+            </div>
+            <h2 class="section-title section-title-center" data-reveal>
               <span class="grad-text">旅行・カフェ・カップル写真</span><br />
               いろんなシーンで使える
             </h2>
-            <div class="scenes-grid">
-
+            <div class="scenes-grid" data-reveal-group>
               <article class="scene-card">
                 <div class="scene-media">
-                  <img
-                    src="img/旅行1.png"
-                    alt="旅行先の街並みを歩く女性"
-                    loading="lazy"
-                  />
+                  <img src="img/旅行1.png" alt="旅行先の街並みを歩く女性" loading="lazy" />
                   <span class="scene-label">旅行</span>
                 </div>
                 <div class="scene-body">
@@ -753,11 +1222,7 @@
 
               <article class="scene-card">
                 <div class="scene-media">
-                  <img
-                    src="img/旅行2.png"
-                    alt="カフェテラスで写真を撮る女性"
-                    loading="lazy"
-                  />
+                  <img src="img/旅行2.png" alt="カフェテラスで写真を撮る女性" loading="lazy" />
                   <span class="scene-label">カフェ</span>
                 </div>
                 <div class="scene-body">
@@ -768,11 +1233,7 @@
 
               <article class="scene-card">
                 <div class="scene-media">
-                  <img
-                    src="img/旅行3.png"
-                    alt="石畳の路地を歩くカップル"
-                    loading="lazy"
-                  />
+                  <img src="img/旅行3.png" alt="石畳の路地を歩くカップル" loading="lazy" />
                   <span class="scene-label">カップル</span>
                 </div>
                 <div class="scene-body">
@@ -780,14 +1241,13 @@
                   <p>後ろ姿ショットや手をつなぐ構図も、参考画像に重ねてぴったり再現。自然でまとまりある記念写真に。</p>
                 </div>
               </article>
-
             </div>
           </div>
         </section>
 
         <!-- ⑥ CTA -->
         <section class="section">
-          <div class="container cta-box">
+          <div class="container cta-box" data-reveal="scale">
             <div>
               <p class="eyebrow">FREE DOWNLOAD</p>
               <h2>
@@ -813,7 +1273,6 @@
             </div>
           </div>
         </section>
-
       </main>
 
       <footer class="footer">
@@ -822,18 +1281,129 @@
           <div class="footer-links">
             <a href="terms.html">利用規約</a>
             <a href="privacy.html">プライバシーポリシー</a>
-            <a href="https://forms.gle/i6nbR2GQYp26hCJD7" target="_blank" rel="noopener noreferrer"
-              >Support</a
-            >
-            <a
-              href="https://apps.apple.com/jp/app/stylecam/id6774717129"
-              target="_blank"
-              rel="noopener noreferrer"
-              >App Store</a
-            >
+            <a href="https://forms.gle/i6nbR2GQYp26hCJD7" target="_blank" rel="noopener noreferrer">Support</a>
+            <a href="https://apps.apple.com/jp/app/stylecam/id6774717129" target="_blank" rel="noopener noreferrer">App Store</a>
           </div>
         </div>
       </footer>
     </div>
+
+    <!-- Floating mobile CTA -->
+    <a
+      class="floating-cta"
+      id="floatingCta"
+      href="https://apps.apple.com/jp/app/stylecam/id6774717129"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M16.5 3c.1 1.1-.3 2.2-1 3-.7.8-1.8 1.4-2.9 1.3-.1-1.1.4-2.2 1-2.9.8-.9 2-1.5 2.9-1.4zM19.6 16.4c-.5 1.2-.8 1.7-1.5 2.8-1 1.5-2.3 3.4-4 3.4-1.5 0-1.9-1-3.9-1-2 0-2.5 1-3.9 1-1.7 0-2.9-1.7-3.9-3.2C-.4 15.9-.7 10.3 1.4 7.6c1-1.4 2.6-2.2 4.1-2.2 1.6 0 2.6 1 3.9 1 1.3 0 2-1 3.9-1 1.3 0 2.7.7 3.7 2-3.2 1.8-2.7 6.4.6 9z"/>
+      </svg>
+      App Storeで無料ダウンロード
+    </a>
+
+    <!-- GSAP (scroll-driven motion). Enhancement only — no-JS/reduced-motion users get full content. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+    <script>
+      window.addEventListener("load", function () {
+        var reduce =
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // ── Sticky header background on scroll ──
+        var header = document.getElementById("siteHeader");
+        var floating = document.getElementById("floatingCta");
+        var progress = document.querySelector(".scroll-progress");
+        function onScroll() {
+          var y = window.scrollY || window.pageYOffset;
+          if (header) header.classList.toggle("scrolled", y > 24);
+          if (floating) floating.classList.toggle("show", y > 560);
+          if (progress) {
+            var h =
+              document.documentElement.scrollHeight -
+              window.innerHeight;
+            progress.style.transform =
+              "scaleX(" + (h > 0 ? y / h : 0) + ")";
+          }
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        // ── Motion (GSAP). Skip entirely if reduced-motion or GSAP missing. ──
+        if (reduce || !window.gsap || !window.ScrollTrigger) {
+          document.documentElement.classList.remove("anim");
+          window.__revealed = true;
+          return;
+        }
+
+        gsap.registerPlugin(ScrollTrigger);
+        window.__revealed = true;
+
+        // Hero entrance
+        var heroEls = gsap.utils.toArray(".hero [data-reveal]");
+        gsap.to(heroEls, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.7,
+          ease: "power3.out",
+          stagger: 0.1,
+          delay: 0.1,
+        });
+
+        // Single reveals
+        gsap.utils
+          .toArray("[data-reveal]:not(.hero [data-reveal])")
+          .forEach(function (el) {
+            gsap.to(el, {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.6,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 88%",
+                toggleActions: "play none none none",
+              },
+            });
+          });
+
+        // Group staggers (cards)
+        gsap.utils.toArray("[data-reveal-group]").forEach(function (group) {
+          gsap.to(group.children, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.55,
+            ease: "power2.out",
+            stagger: 0.09,
+            scrollTrigger: {
+              trigger: group,
+              start: "top 85%",
+              toggleActions: "play none none none",
+            },
+          });
+        });
+        // children of groups start hidden too
+        gsap.set("[data-reveal-group] > *", { opacity: 0, y: 24 });
+        ScrollTrigger.refresh();
+
+        // Subtle parallax on background orbs
+        gsap.utils.toArray(".orb").forEach(function (orb, i) {
+          gsap.to(orb, {
+            yPercent: (i + 1) * -6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: document.body,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 0.6,
+            },
+          });
+        });
+      });
+    </script>
   </body>
 </html>
